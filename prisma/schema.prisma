@@ -29,7 +29,7 @@ model threads {
   title         String
   content       String
   created_at    DateTime      @default(now()) @db.Timestamp(6)
-  updated_at     DateTime      @default(now()) @db.Timestamp(6)
+  updated_at     DateTime     @updatedAt
 
   users         users         @relation(fields: [user_id], references: [id], onDelete: Restrict)
 }

@@ -1,0 +1,14 @@
+import { Injectable } from "@nestjs/common";
+import { PrismaService } from "src/prisma/prisma.service";
+
+@Injectable()
+export class UsersRepository {
+    constructor(private readonly prisma: PrismaService) {}
+
+    getUserById(id: string) {
+        return this.prisma.users.findUnique({
+            where: {id},
+            omit: {password_hash: true}
+        })
+    }
+}
