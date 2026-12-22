@@ -1,5 +1,4 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import * as bcrypt from 'bcrypt'
 import { UsersRepository } from './users.repository';
 
 @Injectable()

@@ -1,4 +1,5 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, NotFoundException } from "@nestjs/common";
+import { Prisma } from "generated/prisma/client";
 import { PrismaService } from "src/prisma/prisma.service";
 import { CreateThreadsDto } from "./dto/create.dto";
 import { UpdateThreadsDto } from "./dto/update.dto";
@@ -33,16 +34,32 @@ export class ThreadsRepository {
         });
     }
 
-    updateThreads(dto: UpdateThreadsDto, id: string) {
-        return this.prisma.threads.update({
-            where: {id},
-            data: dto,
-        });
+    async updateThreads(dto: UpdateThreadsDto, id: string) {
+        try {
+            return await this.prisma.threads.update({
+                where: {id},
+                data: dto,
+            });
+        } catch (e) {
+            this.rethrowNotFound(e);
+        }
     }
 
-    deleteThreads(id: string) {
-        return this.prisma.threads.delete({
-            where: {id}
-        })
+    async deleteThreads(id: string) {
+        try {
+            return await this.prisma.threads.delete({
+                where: {id}
+            });
+        } catch (e) {
+            this.rethrowNotFound(e);
+        }
+    }
+
+    // P2025 = record not found (e.g. thread deleted between the ownership check and the write)
+    private rethrowNotFound(e: unknown): never {
+        if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2025') {
+            throw new NotFoundException('Threads not found');
+        }
+        throw e;
     }
 }

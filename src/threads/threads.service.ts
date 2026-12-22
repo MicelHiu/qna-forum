@@ -12,7 +12,7 @@ export class ThreadsService {
     }
 
     getMyThreads(userId: string){
-        return this.threadsRepository.getMyThreads(userId);
+        return this.threadsRepository.getMyThreads( userId);
     }
 
     async getThreadsById(id: string) {
@@ -25,15 +25,17 @@ export class ThreadsService {
         return this.threadsRepository.createThreads(dto, userId);
     }
 
-    async updateThreads(dto: UpdateThreadsDto, userId: string, id: string) {
+    async updateThreads(dto: UpdateThreadsDto, id: string, userId: string) {
         const thread = await this.threadsRepository.getThreadsById(id);
-        if(thread?.user_id !== userId ) throw new ForbiddenException('Not your thread');
+        if(!thread) throw new NotFoundException('Threads not found');
+        if(thread.user_id !== userId ) throw new ForbiddenException('Not your thread');
         return this.threadsRepository.updateThreads(dto, id);
     }
 
     async deleteThreads(id: string, userId: string) {
         const thread = await this.threadsRepository.getThreadsById(id);
-        if(thread?.user_id !== userId ) throw new ForbiddenException('Not your thread');
-        return this.threadsRepository.deleteThreads(id); 
+        if(!thread) throw new NotFoundException('Threads not found');
+        if(thread.user_id !== userId ) throw new ForbiddenException('Not your thread');
+        return this.threadsRepository.deleteThreads(id);
     }
 }
