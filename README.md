@@ -1,98 +1,149 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# QnA Forum API
+a RESTful API for a Simple Q&A Forum application that helps users ask questions and participate in discussions. This system requires authentication and must ensure that users are only authorized to update or delete the threads (questions) they created themselves.
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+## Features
+- registry/login
+- user profile
+- Threads CRUD
+- Authentication bearer 
+- Jwt auth guard
+- one to many user relation with threads
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Tech Stack
+- Framework         : NestJS
+- Database          : PostgreSQL, Prisma ORM
+- Deploy            : Neon (DB)
+- API Documentation : Swagger (/api-docs)
 
-## Description
+## Setup
+1. git clone
+2. npm install
+3. copy .env.example to .env, then fill DATABASE_URL, JWT_SECRET, and its port
+4. npx prisma migrate dev -> npx prisma db seed
+5. npm run start:dev
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## API Endpoints
+Base URL: `http://localhost:3000/api` (Swagger UI: `/api-docs`). Endpoints marked "Yes" in the Auth column require the header `Authorization: Bearer <access_token>`.
 
-## Project setup
+| Method | Endpoint | Auth | Description | Status codes |
+|--------|----------|------|-------------|--------------|
+| POST | `/auth/register` | No | Register a new user | 201, 400, 409 |
+| POST | `/auth/login` | No | Log in and receive an `access_token` | 200, 400, 401 |
+| GET | `/users/:id` | Yes | View a user profile | 200, 401, 404 |
+| GET | `/threads` | No | List all threads | 200 |
+| GET | `/threads/my-threads` | Yes | List threads of the logged-in user | 200, 401 |
+| GET | `/threads/:id` | No | Get thread details by id | 200, 404 |
+| POST | `/threads` | Yes | Create a new thread | 201, 400, 401 |
+| PUT | `/threads/:id` | Yes (owner only) | Update a thread | 200, 400, 401, 403, 404 |
+| DELETE | `/threads/:id` | Yes (owner only) | Delete a thread | 200, 401, 403, 404 |
 
-```bash
-$ npm install
-```
+## API Documentation (Swagger Screenshots)
+Screenshots are stored in `docs/screenshots/`. Each endpoint shows the URL and method, the required request body / headers / parameters, and the expected success and error responses.
 
-## Compile and run the project
+### 1. Register: `POST /api/auth/register`
+| Item | Detail |
+|------|--------|
+| Auth | None |
+| Body | `username` (string), `email` (valid email), `password` (min 8 chars) |
 
-```bash
-# development
-$ npm run start
+| Response | Screenshot |
+|----------|------------|
+| 201 Created | ![register 201](docs/screenshots/01-register-201.png) |
+| 400 Bad Request (empty input / invalid email) | ![register 400](docs/screenshots/01-register-400.png) |
+| 409 Conflict (email already registered) | ![register 409](docs/screenshots/01-register-409.png) |
 
-# watch mode
-$ npm run start:dev
+### 2. Login: `POST /api/auth/login`
+| Item | Detail |
+|------|--------|
+| Auth | None |
+| Body | `email` (valid email), `password` (string) |
 
-# production mode
-$ npm run start:prod
-```
+| Response | Screenshot |
+|----------|------------|
+| 200 OK (returns `access_token`) | ![login 200](docs/screenshots/02-login-200.png) |
+| 400 Bad Request (empty input / invalid email) | ![login 400](docs/screenshots/02-login-400.png) |
+| 401 Unauthorized (invalid credentials) | ![login 401](docs/screenshots/02-login-401.png) |
 
-## Run tests
+### 3. Get User Profile: `GET /api/users/:id`
+| Item | Detail |
+|------|--------|
+| Auth | Bearer token |
+| Path param | `id` (user id) |
 
-```bash
-# unit tests
-$ npm run test
+| Response | Screenshot |
+|----------|------------|
+| 200 OK | ![user 200](docs/screenshots/03-user-200.png) |
+| 401 Unauthorized (missing / invalid token) | ![user 401](docs/screenshots/03-user-401.png) |
+| 404 Not Found | ![user 404](docs/screenshots/03-user-404.png) |
 
-# e2e tests
-$ npm run test:e2e
+### 4. List All Threads: `GET /api/threads`
+| Item | Detail |
+|------|--------|
+| Auth | None |
 
-# test coverage
-$ npm run test:cov
-```
+| Response | Screenshot |
+|----------|------------|
+| 200 OK | ![threads 200](docs/screenshots/04-threads-200.png) |
 
-## Deployment
+### 5. List My Threads: `GET /api/threads/my-threads`
+| Item | Detail |
+|------|--------|
+| Auth | Bearer token |
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+| Response | Screenshot |
+|----------|------------|
+| 200 OK | ![my-threads 200](docs/screenshots/05-my-threads-200.png) |
+| 401 Unauthorized | ![my-threads 401](docs/screenshots/05-my-threads-401.png) |
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+### 6. Get Thread Detail: `GET /api/threads/:id`
+| Item | Detail |
+|------|--------|
+| Auth | None |
+| Path param | `id` (thread id) |
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
+| Response | Screenshot |
+|----------|------------|
+| 200 OK | ![thread detail 200](docs/screenshots/06-thread-detail-200.png) |
+| 404 Not Found | ![thread detail 404](docs/screenshots/06-thread-detail-404.png) |
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+### 7. Create Thread: `POST /api/threads`
+| Item | Detail |
+|------|--------|
+| Auth | Bearer token |
+| Body | `title` (string, not empty), `content` (string, not empty) |
 
-## Resources
+| Response | Screenshot |
+|----------|------------|
+| 201 Created | ![create thread 201](docs/screenshots/07-create-thread-201.png) |
+| 400 Bad Request (empty input) | ![create thread 400](docs/screenshots/07-create-thread-400.png) |
+| 401 Unauthorized | ![create thread 401](docs/screenshots/07-create-thread-401.png) |
 
-Check out a few resources that may come in handy when working with NestJS:
+### 8. Update Thread: `PUT /api/threads/:id`
+| Item | Detail |
+|------|--------|
+| Auth | Bearer token (thread owner only) |
+| Path param | `id` (thread id) |
+| Body | `title` (optional), `content` (optional) |
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+| Response | Screenshot |
+|----------|------------|
+| 200 OK (by the owner) | ![update thread 200](docs/screenshots/08-update-thread-200.png) |
+| 401 Unauthorized | ![update thread 401](docs/screenshots/08-update-thread-401.png) |
+| 403 Forbidden (not the owner) | ![update thread 403](docs/screenshots/08-update-thread-403.png) |
+| 404 Not Found | ![update thread 404](docs/screenshots/08-update-thread-404.png) |
 
-## Support
+### 9. Delete Thread: `DELETE /api/threads/:id`
+| Item | Detail |
+|------|--------|
+| Auth | Bearer token (thread owner only) |
+| Path param | `id` (thread id) |
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+| Response | Screenshot |
+|----------|------------|
+| 200 OK (by the owner) | ![delete thread 200](docs/screenshots/09-delete-thread-200.png) |
+| 401 Unauthorized | ![delete thread 401](docs/screenshots/09-delete-thread-401.png) |
+| 403 Forbidden (not the owner) | ![delete thread 403](docs/screenshots/09-delete-thread-403.png) |
+| 404 Not Found | ![delete thread 404](docs/screenshots/09-delete-thread-404.png) |
 
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+## ERD Diagram
+![erd](docs/screenshots/erd.png)
