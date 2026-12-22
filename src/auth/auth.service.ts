@@ -17,7 +17,7 @@ export class AuthService {
         const existingEmail = await this.authRepository.getEmail(dto.email);
         if(existingEmail !== null) throw new ConflictException('Email already registered'); 
 
-        const hashedPassword = await bcrypt.hash(dto.password_hash, 10);
+        const hashedPassword = await bcrypt.hash(dto.password, 10);
         return this.authRepository.createUser(dto, hashedPassword);
     }
 
@@ -34,7 +34,7 @@ export class AuthService {
         }
 
         //compare password with hashed password
-        const isMatch = await bcrypt.compare(credentials.password_hash, hashedPassword);
+        const isMatch = await bcrypt.compare(credentials.password, hashedPassword);
         if(!isMatch) throw new UnauthorizedException('Invalid credentials');
 
         const payload = { sub: user.id };

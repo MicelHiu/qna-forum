@@ -1,4 +1,5 @@
-import { Injectable } from "@nestjs/common";
+import { ConflictException, Injectable } from "@nestjs/common";
+import { Prisma } from "generated/prisma/client";
 import { PrismaService } from "src/prisma/prisma.service";
 import { RegisterDto } from "./dto/register.dto";
 
@@ -21,15 +22,23 @@ export class AuthRepository {
         return user?.password_hash || null;
     }
 
-    createUser(dto: RegisterDto, hashedPassword: string) {
-        return this.prisma.users.create({
-            data: {
-                username: dto.username,
-                email: dto.email,
-                password_hash: hashedPassword,
-            },
-            omit: { password_hash: true},
-        });
+    async createUser(dto: RegisterDto, hashedPassword: string) {
+        try {
+            return await this.prisma.users.create({
+                data: {
+                    username: dto.username,
+                    email: dto.email,
+                    password_hash: hashedPassword,
+                },
+                omit: { password_hash: true},
+            });
+        } catch (e) {
+            // P2002 = unique constraint (email) violated, e.g. two concurrent registrations
+            if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
+                throw new ConflictException('Email already registered');
+            }
+            throw e;
+        }
     }
 
     getUserById(id: string) {

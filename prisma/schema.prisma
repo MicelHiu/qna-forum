@@ -14,7 +14,7 @@ datasource db {
 }
 
 model users {
-  id            String        @id
+  id            String        @id @default(dbgenerated("'U' || lpad(nextval('users_id_seq')::text, 3, '0')"))
   username      String
   email         String        @unique
   password_hash String
@@ -24,7 +24,7 @@ model users {
 }
 
 model threads {
-  id            String        @id
+  id            String        @id @default(dbgenerated("'T' || lpad(nextval('threads_id_seq')::text, 3, '0')"))
   user_id       String
   title         String
   content       String

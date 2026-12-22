@@ -31,6 +31,7 @@ async function main() {
                 "created_at": "2026-04-21T14:30:00Z"
             }
         ],
+        skipDuplicates: true,
     });
 
     await prisma.threads.createMany({
@@ -60,7 +61,12 @@ async function main() {
                 "updated_at": "2026-04-22T11:20:00Z"
             }
         ],
+        skipDuplicates: true,
     });
+
+    // Seed inserts ids manually, so move the sequences past them to avoid id collisions on new rows
+    await prisma.$executeRaw`SELECT setval('users_id_seq', COALESCE((SELECT MAX(substr(id, 2)::int) FROM users), 1))`;
+    await prisma.$executeRaw`SELECT setval('threads_id_seq', COALESCE((SELECT MAX(substr(id, 2)::int) FROM threads), 1))`;
 
     console.log("✅ Seeding completed.");
 }
