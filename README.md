@@ -34,7 +34,7 @@ Base URL: `http://localhost:3000/api` (Swagger UI: `/api-docs`). Endpoints marke
 | GET | `/threads/my-threads` | Yes | List threads of the logged-in user | 200, 401 |
 | GET | `/threads/:id` | No | Get thread details by id | 200, 404 |
 | POST | `/threads` | Yes | Create a new thread | 201, 400, 401 |
-| PUT | `/threads/:id` | Yes (owner only) | Update a thread | 200, 400, 401, 403, 404 |
+| PUT | `/threads/:id` | Yes (owner only) | Update a thread | 200, 401, 403, 404 |
 | DELETE | `/threads/:id` | Yes (owner only) | Delete a thread | 200, 401, 403, 404 |
 
 ## API Documentation (Swagger Screenshots)
